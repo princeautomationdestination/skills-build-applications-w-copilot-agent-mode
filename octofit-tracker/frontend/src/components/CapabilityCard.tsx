@@ -28,7 +28,11 @@ export function CapabilityCard<T>({
 
     getJson<Record<string, T[]>>(path)
       .then((data) => {
-        if (active) setItems(data[dataKey] ?? []);
+        const result = data?.[dataKey];
+        if (!Array.isArray(result)) {
+          throw new Error(`Invalid response received for ${title.toLowerCase()}`);
+        }
+        if (active) setItems(result);
       })
       .catch((requestError: unknown) => {
         if (active) {
@@ -39,7 +43,7 @@ export function CapabilityCard<T>({
     return () => {
       active = false;
     };
-  }, [path, dataKey]);
+  }, [path, dataKey, title]);
 
   return (
     <section className="card h-100">
@@ -48,11 +52,14 @@ export function CapabilityCard<T>({
         <p>{description}</p>
         {error ? <p className="alert alert-danger" role="alert">Unable to load {title.toLowerCase()}: {error}</p> : null}
         {!error && items === null ? <p role="status">Loading {title.toLowerCase()}...</p> : null}
-        {!error && items !== null && items.length === 0 ? <p>No {emptyText}</p> : null}
+        {!error && items !== null && items.length === 0 ? <p role="status">No {emptyText}</p> : null}
         {!error && items !== null && items.length > 0 ? (
-          <ul className="list-group list-group-flush">
-            {items.map((item, index) => <li className="list-group-item" key={index}>{renderItem(item)}</li>)}
-          </ul>
+          <>
+            <p role="status">Loaded {items.length} {title.toLowerCase()}.</p>
+            <ul className="list-group list-group-flush">
+              {items.map((item, index) => <li className="list-group-item" key={index}>{renderItem(item)}</li>)}
+            </ul>
+          </>
         ) : null}
       </div>
     </section>
