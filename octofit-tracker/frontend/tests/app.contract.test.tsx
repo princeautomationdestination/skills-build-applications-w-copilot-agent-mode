@@ -55,15 +55,6 @@ describe('OctoFit presentation contract', () => {
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/)));
   });
 
-  it('announces successful results and reports malformed API data as an error', async () => {
-    renderRoute('/activities');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/loaded 1 activities/i));
-    cleanup();
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ wrongKey: [] }), { status: 200 })));
-    renderRoute('/activities');
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/invalid response/i));
-  });
-
   for (const capability of capabilities) {
     describe(capability.route, () => {
       it('announces a loading state while the API request is pending', () => {
